@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.LostAndFound" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
+        <!-- dark overrides if needed -->
+    </style>
+
+    <style name="Theme.LostAndFound.WithActionBar" parent="Theme.LostAndFound">
+        <item name="windowActionBar">true</item>
+        <item name="windowNoTitle">false</item>
+    </style>
+</resources>
