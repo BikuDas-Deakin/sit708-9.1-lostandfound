@@ -1,6 +1,7 @@
 package com.example.lostandfound.ui;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.Intent;
@@ -18,11 +19,14 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 
 import com.example.lostandfound.R;
 import com.example.lostandfound.database.DatabaseHelper;
 import com.example.lostandfound.model.LostItem;
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationServices;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.io.File;
@@ -39,16 +43,29 @@ public class CreateAdvertActivity extends AppCompatActivity {
     private TextInputLayout tilName, tilPhone, tilDescription, tilLocation, tilDateTime;
     private Spinner spinnerCategory;
     private ImageView ivPreview;
-    private Button btnPickImage, btnSave;
+    private Button btnPickImage, btnSave, btnGetLocation, btnPickOnMap;
 
     private String imagePath = "";
     private Uri photoUri;
+    private double selectedLat = 0, selectedLng = 0;
+
+    private FusedLocationProviderClient fusedClient;
+
+    // Map picker launcher
+    private final ActivityResultLauncher<Intent> mapPickerLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    selectedLat = result.getData().getDoubleExtra("lat", 0);
+                    selectedLng = result.getData().getDoubleExtra("lng", 0);
+                    String address = result.getData().getStringExtra("address");
+                    etLocation.setText(address);
+                    tilLocation.setError(null);
+                }
+            });
 
     private final ActivityResultLauncher<Intent> cameraLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                if (result.getResultCode() == RESULT_OK) {
-                    showPreview(imagePath);
-                }
+                if (result.getResultCode() == RESULT_OK) showPreview(imagePath);
             });
 
     private final ActivityResultLauncher<Intent> galleryLauncher =
@@ -63,15 +80,19 @@ public class CreateAdvertActivity extends AppCompatActivity {
                         fos.close();
                         imagePath = dest.getAbsolutePath();
                         showPreview(imagePath);
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                    }
+                    } catch (IOException e) { e.printStackTrace(); }
                 }
             });
 
     private final ActivityResultLauncher<String[]> permLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> openImageChooser());
+
+    private final ActivityResultLauncher<String[]> locationPermLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
-                openImageChooser();
+                Boolean fine = result.getOrDefault(Manifest.permission.ACCESS_FINE_LOCATION, false);
+                Boolean coarse = result.getOrDefault(Manifest.permission.ACCESS_COARSE_LOCATION, false);
+                if (Boolean.TRUE.equals(fine) || Boolean.TRUE.equals(coarse)) fetchCurrentLocation();
+                else Toast.makeText(this, "Location permission denied", Toast.LENGTH_SHORT).show();
             });
 
     @Override
@@ -84,21 +105,25 @@ public class CreateAdvertActivity extends AppCompatActivity {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
 
-        rgPostType    = findViewById(R.id.rgPostType);
-        etName        = findViewById(R.id.etName);
-        etPhone       = findViewById(R.id.etPhone);
-        etDescription = findViewById(R.id.etDescription);
-        etLocation    = findViewById(R.id.etLocation);
-        etDateTime    = findViewById(R.id.etDateTime);
-        tilName       = findViewById(R.id.tilName);
-        tilPhone      = findViewById(R.id.tilPhone);
-        tilDescription= findViewById(R.id.tilDescription);
-        tilLocation   = findViewById(R.id.tilLocation);
-        tilDateTime   = findViewById(R.id.tilDateTime);
+        fusedClient = LocationServices.getFusedLocationProviderClient(this);
+
+        rgPostType     = findViewById(R.id.rgPostType);
+        etName         = findViewById(R.id.etName);
+        etPhone        = findViewById(R.id.etPhone);
+        etDescription  = findViewById(R.id.etDescription);
+        etLocation     = findViewById(R.id.etLocation);
+        etDateTime     = findViewById(R.id.etDateTime);
+        tilName        = findViewById(R.id.tilName);
+        tilPhone       = findViewById(R.id.tilPhone);
+        tilDescription = findViewById(R.id.tilDescription);
+        tilLocation    = findViewById(R.id.tilLocation);
+        tilDateTime    = findViewById(R.id.tilDateTime);
         spinnerCategory = findViewById(R.id.spinnerCategory);
-        ivPreview     = findViewById(R.id.ivPreview);
-        btnPickImage  = findViewById(R.id.btnPickImage);
-        btnSave       = findViewById(R.id.btnSave);
+        ivPreview      = findViewById(R.id.ivPreview);
+        btnPickImage   = findViewById(R.id.btnPickImage);
+        btnSave        = findViewById(R.id.btnSave);
+        btnGetLocation = findViewById(R.id.btnGetLocation);
+        btnPickOnMap   = findViewById(R.id.btnPickOnMap);
 
         String[] categories = {"Electronics", "Clothing", "Pets", "Jewellery",
                 "Documents", "Keys", "Bags", "Other"};
@@ -108,15 +133,44 @@ public class CreateAdvertActivity extends AppCompatActivity {
         spinnerCategory.setAdapter(adapter);
 
         etDateTime.setOnClickListener(v -> pickDateTime());
+        etLocation.setFocusable(false);
+        etLocation.setClickable(false);
+
         btnPickImage.setOnClickListener(v -> checkPermissionsAndPickImage());
         btnSave.setOnClickListener(v -> saveItem());
+        btnGetLocation.setOnClickListener(v -> requestCurrentLocation());
+        btnPickOnMap.setOnClickListener(v ->
+                mapPickerLauncher.launch(new Intent(this, LocationPickerActivity.class)));
 
-        // Clear errors as user types
         etName.addTextChangedListener(new SimpleWatcher(() -> tilName.setError(null)));
         etPhone.addTextChangedListener(new SimpleWatcher(() -> tilPhone.setError(null)));
         etDescription.addTextChangedListener(new SimpleWatcher(() -> tilDescription.setError(null)));
-        etLocation.addTextChangedListener(new SimpleWatcher(() -> tilLocation.setError(null)));
         etDateTime.addTextChangedListener(new SimpleWatcher(() -> tilDateTime.setError(null)));
+    }
+
+    private void requestCurrentLocation() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED) {
+            fetchCurrentLocation();
+        } else {
+            locationPermLauncher.launch(new String[]{
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION});
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private void fetchCurrentLocation() {
+        fusedClient.getLastLocation().addOnSuccessListener(location -> {
+            if (location != null) {
+                selectedLat = location.getLatitude();
+                selectedLng = location.getLongitude();
+                etLocation.setText(selectedLat + ", " + selectedLng);
+                tilLocation.setError(null);
+            } else {
+                Toast.makeText(this, "Could not get location. Try again.", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void pickDateTime() {
@@ -153,8 +207,7 @@ public class CreateAdvertActivity extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setTitle("Add Image")
                 .setItems(new String[]{"Take Photo", "Choose from Gallery"}, (dialog, which) -> {
-                    if (which == 0) openCamera();
-                    else openGallery();
+                    if (which == 0) openCamera(); else openGallery();
                 }).show();
     }
 
@@ -165,9 +218,7 @@ public class CreateAdvertActivity extends AppCompatActivity {
             Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
             intent.putExtra(MediaStore.EXTRA_OUTPUT, photoUri);
             cameraLauncher.launch(intent);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        } catch (IOException e) { e.printStackTrace(); }
     }
 
     private void openGallery() {
@@ -197,20 +248,20 @@ public class CreateAdvertActivity extends AppCompatActivity {
         String loc   = etLocation.getText().toString().trim();
         String dt    = etDateTime.getText().toString().trim();
 
-        // --- Validation: show red error on each empty field ---
         boolean valid = true;
-        if (name.isEmpty())  { tilName.setError("Name is required");          valid = false; }
-        if (phone.isEmpty()) { tilPhone.setError("Phone number is required");  valid = false; }
+        if (name.isEmpty())  { tilName.setError("Name is required");              valid = false; }
+        if (phone.isEmpty()) { tilPhone.setError("Phone number is required");      valid = false; }
         if (desc.isEmpty())  { tilDescription.setError("Description is required"); valid = false; }
-        if (loc.isEmpty())   { tilLocation.setError("Location is required");   valid = false; }
-        if (dt.isEmpty())    { tilDateTime.setError("Please pick a date & time"); valid = false; }
+        if (loc.isEmpty())   { tilLocation.setError("Location is required");       valid = false; }
+        if (dt.isEmpty())    { tilDateTime.setError("Please pick a date & time");  valid = false; }
         if (!valid) return;
 
         String postType = ((RadioButton) findViewById(rgPostType.getCheckedRadioButtonId()))
                 .getText().toString();
         String category = spinnerCategory.getSelectedItem().toString();
 
-        LostItem item = new LostItem(0, postType, name, phone, category, desc, dt, loc, imagePath);
+        LostItem item = new LostItem(0, postType, name, phone, category, desc, dt, loc,
+                imagePath, selectedLat, selectedLng);
         DatabaseHelper db = new DatabaseHelper(this);
         db.insertItem(item);
         db.close();
@@ -220,12 +271,8 @@ public class CreateAdvertActivity extends AppCompatActivity {
     }
 
     @Override
-    public boolean onSupportNavigateUp() {
-        finish();
-        return true;
-    }
+    public boolean onSupportNavigateUp() { finish(); return true; }
 
-    // Tiny helper so we don't write 5 anonymous TextWatchers
     private static class SimpleWatcher implements android.text.TextWatcher {
         private final Runnable action;
         SimpleWatcher(Runnable action) { this.action = action; }

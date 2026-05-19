@@ -15,13 +15,15 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        Button btnCreate = findViewById(R.id.btnCreateAdvert);
+        Button btnCreate  = findViewById(R.id.btnCreateAdvert);
         Button btnShowAll = findViewById(R.id.btnShowAll);
+        Button btnShowMap = findViewById(R.id.btnShowMap);
 
         btnCreate.setOnClickListener(v ->
                 startActivity(new Intent(this, CreateAdvertActivity.class)));
-
         btnShowAll.setOnClickListener(v ->
                 startActivity(new Intent(this, ItemListActivity.class)));
+        btnShowMap.setOnClickListener(v ->
+                startActivity(new Intent(this, MapActivity.class)));
     }
 }

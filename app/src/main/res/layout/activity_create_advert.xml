@@ -2,13 +2,14 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
     android:background="@color/background">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingTop="24dp"
+        android:paddingTop="16dp"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
         android:paddingBottom="16dp">
@@ -20,7 +21,7 @@
             android:text="Post Type"
             android:textColor="@color/text_primary"
             android:textStyle="bold"
-            android:layout_marginTop="24dp"
+            android:textSize="15sp"
             android:layout_marginBottom="8dp"/>
 
         <RadioGroup
@@ -36,6 +37,7 @@
                 android:layout_height="wrap_content"
                 android:text="Lost"
                 android:checked="true"
+                android:textSize="15sp"
                 android:textColor="@color/text_primary"/>
 
             <RadioButton
@@ -44,6 +46,7 @@
                 android:layout_height="wrap_content"
                 android:text="Found"
                 android:layout_marginStart="24dp"
+                android:textSize="15sp"
                 android:textColor="@color/text_primary"/>
         </RadioGroup>
 
@@ -54,6 +57,7 @@
             android:text="Your Name"
             android:textColor="@color/text_primary"
             android:textStyle="bold"
+            android:textSize="15sp"
             android:layout_marginBottom="4dp"/>
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilName"
@@ -66,6 +70,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Enter your name"
+                android:textSize="15sp"
                 android:inputType="textPersonName"/>
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -76,6 +81,7 @@
             android:text="Phone Number"
             android:textColor="@color/text_primary"
             android:textStyle="bold"
+            android:textSize="15sp"
             android:layout_marginBottom="4dp"/>
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilPhone"
@@ -88,6 +94,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Enter your phone number"
+                android:textSize="15sp"
                 android:inputType="phone"/>
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -98,11 +105,12 @@
             android:text="Category"
             android:textColor="@color/text_primary"
             android:textStyle="bold"
+            android:textSize="15sp"
             android:layout_marginBottom="4dp"/>
         <Spinner
             android:id="@+id/spinnerCategory"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="52dp"
             android:layout_marginBottom="16dp"
             android:background="@drawable/spinner_bg"/>
 
@@ -113,6 +121,7 @@
             android:text="Description"
             android:textColor="@color/text_primary"
             android:textStyle="bold"
+            android:textSize="15sp"
             android:layout_marginBottom="4dp"/>
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilDescription"
@@ -125,6 +134,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Describe the item"
+                android:textSize="15sp"
                 android:inputType="textMultiLine"
                 android:minLines="3"
                 android:gravity="top"/>
@@ -137,6 +147,7 @@
             android:text="Date &amp; Time"
             android:textColor="@color/text_primary"
             android:textStyle="bold"
+            android:textSize="15sp"
             android:layout_marginBottom="4dp"/>
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilDateTime"
@@ -149,6 +160,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Tap to pick date &amp; time"
+                android:textSize="15sp"
                 android:focusable="false"
                 android:clickable="true"/>
         </com.google.android.material.textfield.TextInputLayout>
@@ -160,19 +172,44 @@
             android:text="Location"
             android:textColor="@color/text_primary"
             android:textStyle="bold"
+            android:textSize="15sp"
             android:layout_marginBottom="4dp"/>
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilLocation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="12dp"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etLocation"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Where was it lost/found?"/>
+                android:hint="Where was it lost/found?"
+                android:textSize="15sp"
+                android:focusable="false"
+                android:clickable="true"/>
         </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Location buttons — stacked for enough space -->
+        <Button
+            android:id="@+id/btnPickOnMap"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:text="📍  Pick on Map"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp"
+            style="@style/Widget.Material3.Button.OutlinedButton"/>
+
+        <Button
+            android:id="@+id/btnGetLocation"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:text="📡  Use Current Location"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="20dp"
+            style="@style/Widget.Material3.Button.OutlinedButton"/>
 
         <!-- Image Upload -->
         <TextView
@@ -181,6 +218,7 @@
             android:text="Item Photo"
             android:textColor="@color/text_primary"
             android:textStyle="bold"
+            android:textSize="15sp"
             android:layout_marginBottom="8dp"/>
 
         <ImageView
@@ -195,8 +233,10 @@
         <Button
             android:id="@+id/btnPickImage"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:text="Upload / Take Photo"
+            android:layout_height="52dp"
+            android:text="📷  Upload / Take Photo"
+            android:textSize="15sp"
+            android:textStyle="bold"
             android:textColor="@color/primary"
             android:layout_marginBottom="24dp"
             style="@style/Widget.Material3.Button.OutlinedButton"/>
@@ -205,8 +245,10 @@
         <Button
             android:id="@+id/btnSave"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="56dp"
             android:text="Post Advert"
+            android:textSize="16sp"
+            android:textStyle="bold"
             android:textColor="@color/white"
             android:backgroundTint="@color/primary"
             android:layout_marginBottom="16dp"/>

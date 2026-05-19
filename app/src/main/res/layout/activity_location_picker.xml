@@ -5,29 +5,77 @@
     android:orientation="vertical"
     android:fitsSystemWindows="true">
 
+    <!-- Search button at the top -->
+    <Button
+        android:id="@+id/btnSearchPlace"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="4dp"
+        android:text="@string/search_place_hint"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:gravity="start|center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+
+    <!-- Instruction -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Tap the map to place a pin"
+        android:text="@string/tap_map_hint"
         android:gravity="center"
-        android:padding="10dp"
-        android:background="#FFFFFF"
-        android:textStyle="bold"
-        android:textSize="14sp"/>
+        android:paddingTop="6dp"
+        android:paddingBottom="8dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:background="@color/surface"
+        android:textColor="@color/text_secondary"
+        android:textSize="13sp" />
 
-    <fragment
+    <!-- FragmentContainerView avoids fragment transaction crashes on back-stack -->
+    <androidx.fragment.app.FragmentContainerView
         android:id="@+id/pickerMap"
         android:name="com.google.android.gms.maps.SupportMapFragment"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"/>
+        android:layout_weight="1" />
 
-    <Button
-        android:id="@+id/btnConfirmLocation"
+    <!-- Bottom action bar -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:text="Confirm Location"
-        android:backgroundTint="@color/primary"
-        android:textColor="@color/white"/>
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@color/surface"
+        android:elevation="8dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="16dp">
+
+        <Button
+            android:id="@+id/btnMyLocation"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginBottom="8dp"
+            android:text="@string/btn_my_location"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+
+        <Button
+            android:id="@+id/btnConfirmLocation"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="@string/btn_confirm_location"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:backgroundTint="@color/primary"
+            android:textColor="@color/white" />
+
+    </LinearLayout>
 
 </LinearLayout>

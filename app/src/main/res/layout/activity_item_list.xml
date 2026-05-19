@@ -4,14 +4,12 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:paddingTop="56dp"
+    android:fitsSystemWindows="true"
     android:background="@color/background">
 
-    <!-- Search bar -->
     <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
         android:layout_margin="12dp"
         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
         <com.google.android.material.textfield.TextInputEditText
@@ -23,7 +21,6 @@
             android:drawablePadding="8dp"/>
     </com.google.android.material.textfield.TextInputLayout>
 
-    <!-- Category chips -->
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -39,7 +36,6 @@
             app:singleSelection="true"/>
     </HorizontalScrollView>
 
-    <!-- List -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerView"
         android:layout_width="match_parent"

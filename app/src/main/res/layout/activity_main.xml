@@ -5,6 +5,7 @@
     android:orientation="vertical"
     android:gravity="center"
     android:padding="32dp"
+    android:fitsSystemWindows="true"
     android:background="@color/background">
 
     <ImageView
@@ -48,5 +49,12 @@
         android:textColor="@color/white"
         android:backgroundTint="@color/accent"
         android:layout_marginTop="8dp"/>
+
+    <Button
+        android:id="@+id/btnShowMap"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:text="Show on Map"
+        android:layout_marginTop="12dp"/>
 
 </LinearLayout>

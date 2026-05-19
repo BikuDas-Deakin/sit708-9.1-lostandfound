@@ -2,6 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
     android:background="@color/background">
 
     <LinearLayout
@@ -10,7 +11,6 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Post type badge -->
         <TextView
             android:id="@+id/tvPostType"
             android:layout_width="wrap_content"
@@ -24,7 +24,6 @@
             android:textSize="14sp"
             android:layout_marginBottom="16dp"/>
 
-        <!-- Image -->
         <ImageView
             android:id="@+id/ivImage"
             android:layout_width="match_parent"
@@ -34,7 +33,6 @@
             android:src="@drawable/ic_image_placeholder"
             android:layout_marginBottom="16dp"/>
 
-        <!-- Name -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -50,7 +48,6 @@
             android:textStyle="bold"
             android:layout_marginBottom="12dp"/>
 
-        <!-- Phone -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -65,7 +62,6 @@
             android:textSize="16sp"
             android:layout_marginBottom="12dp"/>
 
-        <!-- Category -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -80,7 +76,6 @@
             android:textSize="16sp"
             android:layout_marginBottom="12dp"/>
 
-        <!-- Description -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -95,7 +90,6 @@
             android:textSize="15sp"
             android:layout_marginBottom="12dp"/>
 
-        <!-- Date & Time -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -110,7 +104,6 @@
             android:textSize="15sp"
             android:layout_marginBottom="12dp"/>
 
-        <!-- Location -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -125,7 +118,6 @@
             android:textSize="15sp"
             android:layout_marginBottom="24dp"/>
 
-        <!-- Remove Button -->
         <Button
             android:id="@+id/btnRemove"
             android:layout_width="match_parent"

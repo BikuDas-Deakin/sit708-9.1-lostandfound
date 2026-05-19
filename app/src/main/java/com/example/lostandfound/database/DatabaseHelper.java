@@ -14,7 +14,7 @@ import java.util.List;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DB_NAME = "lostandfound.db";
-    private static final int DB_VERSION = 1;
+    private static final int DB_VERSION = 2; // bumped from 1 → 2
 
     public static final String TABLE = "items";
     public static final String COL_ID = "id";
@@ -26,6 +26,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String COL_DATETIME = "date_time";
     public static final String COL_LOCATION = "location";
     public static final String COL_IMAGE_PATH = "image_path";
+    public static final String COL_LAT = "latitude";
+    public static final String COL_LNG = "longitude";
 
     public DatabaseHelper(Context context) {
         super(context, DB_NAME, null, DB_VERSION);
@@ -42,14 +44,18 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 COL_DESCRIPTION + " TEXT, " +
                 COL_DATETIME + " TEXT, " +
                 COL_LOCATION + " TEXT, " +
-                COL_IMAGE_PATH + " TEXT)";
+                COL_IMAGE_PATH + " TEXT, " +
+                COL_LAT + " REAL DEFAULT 0, " +
+                COL_LNG + " REAL DEFAULT 0)";
         db.execSQL(create);
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE);
-        onCreate(db);
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE " + TABLE + " ADD COLUMN " + COL_LAT + " REAL DEFAULT 0");
+            db.execSQL("ALTER TABLE " + TABLE + " ADD COLUMN " + COL_LNG + " REAL DEFAULT 0");
+        }
     }
 
     public long insertItem(LostItem item) {
@@ -63,6 +69,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         cv.put(COL_DATETIME, item.getDateTime());
         cv.put(COL_LOCATION, item.getLocation());
         cv.put(COL_IMAGE_PATH, item.getImagePath());
+        cv.put(COL_LAT, item.getLatitude());
+        cv.put(COL_LNG, item.getLongitude());
         long id = db.insert(TABLE, null, cv);
         db.close();
         return id;
@@ -73,9 +81,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = getReadableDatabase();
         Cursor c = db.query(TABLE, null, null, null, null, null, COL_ID + " DESC");
         if (c.moveToFirst()) {
-            do {
-                list.add(cursorToItem(c));
-            } while (c.moveToNext());
+            do { list.add(cursorToItem(c)); } while (c.moveToNext());
         }
         c.close();
         db.close();
@@ -85,36 +91,25 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public List<LostItem> searchItems(String query, String category) {
         List<LostItem> list = new ArrayList<>();
         SQLiteDatabase db = getReadableDatabase();
-
         String selection = null;
         List<String> args = new ArrayList<>();
-
         boolean hasQuery = query != null && !query.trim().isEmpty();
         boolean hasCat = category != null && !category.equals("All");
-
         if (hasQuery && hasCat) {
             selection = "(" + COL_NAME + " LIKE ? OR " + COL_DESCRIPTION + " LIKE ? OR " + COL_LOCATION + " LIKE ?) AND " + COL_CATEGORY + " = ?";
-            args.add("%" + query + "%");
-            args.add("%" + query + "%");
-            args.add("%" + query + "%");
-            args.add(category);
+            args.add("%" + query + "%"); args.add("%" + query + "%"); args.add("%" + query + "%"); args.add(category);
         } else if (hasQuery) {
             selection = COL_NAME + " LIKE ? OR " + COL_DESCRIPTION + " LIKE ? OR " + COL_LOCATION + " LIKE ?";
-            args.add("%" + query + "%");
-            args.add("%" + query + "%");
-            args.add("%" + query + "%");
+            args.add("%" + query + "%"); args.add("%" + query + "%"); args.add("%" + query + "%");
         } else if (hasCat) {
             selection = COL_CATEGORY + " = ?";
             args.add(category);
         }
-
         Cursor c = db.query(TABLE, null, selection,
                 args.isEmpty() ? null : args.toArray(new String[0]),
                 null, null, COL_ID + " DESC");
         if (c.moveToFirst()) {
-            do {
-                list.add(cursorToItem(c));
-            } while (c.moveToNext());
+            do { list.add(cursorToItem(c)); } while (c.moveToNext());
         }
         c.close();
         db.close();
@@ -137,7 +132,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 c.getString(c.getColumnIndexOrThrow(COL_DESCRIPTION)),
                 c.getString(c.getColumnIndexOrThrow(COL_DATETIME)),
                 c.getString(c.getColumnIndexOrThrow(COL_LOCATION)),
-                c.getString(c.getColumnIndexOrThrow(COL_IMAGE_PATH))
+                c.getString(c.getColumnIndexOrThrow(COL_IMAGE_PATH)),
+                c.getDouble(c.getColumnIndexOrThrow(COL_LAT)),
+                c.getDouble(c.getColumnIndexOrThrow(COL_LNG))
         );
     }
 }
